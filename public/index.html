@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Caja Bancaria</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="enhancements.css">
+    <link rel="stylesheet" href="sidebar_enhancements.css">
+    <link rel="stylesheet" href="commercial_enhancements.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- PANTALLA DE LOGIN -->
+    <div id="login-screen" class="login-page">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fa-solid fa-building-columns"></i>
+                <h1>Banco INFOTEP</h1>
+                <p>Sistema Integrado de Operaciones</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label><i class="fa-solid fa-user"></i> Usuario</label>
+                    <input type="text" id="username" class="form-control" placeholder="Ingrese su usuario" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-lock"></i> Contraseña</label>
+                    <input type="password" id="password" class="form-control" placeholder="Ingrese su contraseña"
+                        required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE APERTURA -->
+    <div id="apertura-section" class="login-page" style="display: none;">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fa-solid fa-cash-register"></i>
+                <h1>Apertura de Caja</h1>
+                <p>Ingrese el monto inicial para comenzar</p>
+            </div>
+            <form id="apertura-form">
+                <div class="form-group">
+                    <label>Seleccione Caja</label>
+                    <select id="caja-select" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Monto de Apertura (DOP)</label>
+                    <input type="number" id="monto-apertura" class="form-control" value="0" step="0.01" min="0"
+                        required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Abrir Turno</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APLICACIÓN PRINCIPAL -->
+    <div id="app-layout" class="app-layout" style="display: none;">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-building-columns"></i>
+                <span>Banco INFOTEP</span>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">OPERACIONES</div>
+                <div class="nav-item active" data-module="dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </div>
+                <div class="nav-item" data-module="banking">
+                    <i class="fa-solid fa-money-bill-transfer"></i> Bancario
+                </div>
+                <div class="nav-item" data-module="commercial">
+                    <i class="fa-solid fa-cart-shopping"></i> Comercial
+                </div>
+                <div class="nav-item" data-module="closing">
+                    <i class="fa-solid fa-calculator"></i> Cierre de Caja
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">ADMINISTRACIÓN</div>
+                <div class="nav-item" data-module="admin-users">
+                    <i class="fa-solid fa-users"></i> Usuarios
+                </div>
+                <div class="nav-item" data-module="admin-products">
+                    <i class="fa-solid fa-box"></i> Productos
+                </div>
+                <div class="nav-item" data-module="admin-clients">
+                    <i class="fa-solid fa-address-book"></i> Clientes
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" id="avatar-initials">CL</div>
+                    <div class="user-info">
+                        <div class="user-name" id="profile-name">Usuario</div>
+                        <div class="user-role" id="profile-role">Cajero</div>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-secondary btn-block" style="margin-top: 1rem;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- MÓDULO DASHBOARD -->
+            <div id="dashboard-module" class="module">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Bienvenido, <span id="welcome-name" style="color: var(--primary-color);">Christopher
+                                Lantigua</span></h1>
+                        <p class="page-subtitle">Resumen de operaciones del día</p>
+                    </div>
+                    <div class="badge success" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Caja Abierta
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Saldo Actual</h3>
+                            <div class="stat-value" id="dash-balance">DOP 0.00</div>
+                            <p class="stat-subtitle">Balance de caja</p>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Transacciones</h3>
+                            <div class="stat-value" id="dash-trans-count">0</div>
+                            <p class="stat-subtitle">Operaciones completadas</p>
+                        </div>
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-exchange-alt"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Ventas del Día</h3>
+                            <div class="stat-value" id="dash-sales">DOP 0.00</div>
+                            <p class="stat-subtitle">Total facturado</p>
+                        </div>
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-cash-register"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Clientes Atendidos</h3>
+                            <div class="stat-value" id="dash-clients">0</div>
+                            <p class="stat-subtitle">Servicios realizados</p>
+                        </div>
+                        <div class="stat-icon orange">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="section-header" style="margin-top: 2rem;">
+                    <i class="fa-solid fa-bolt"></i>
+                    <h3>Acciones Rápidas</h3>
+                </div>
+                <div class="quick-actions-grid">
+                    <button class="quick-action-btn" data-module="banking">
+                        <i class="fa-solid fa-exchange-alt"></i>
+                        <span>Nueva Transacción</span>
+                    </button>
+                    <button class="quick-action-btn" data-module="commercial">
+                        <i class="fa-solid fa-shopping-cart"></i>
+                        <span>Procesar Venta</span>
+                    </button>
+                    <button class="quick-action-btn" data-module="closing">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span>Ver Resumen</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- MÓDULO BANCARIO -->
+            <div id="banking-module" class="module" style="display: none;">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Operaciones Bancarias</h1>
+                        <p class="page-subtitle">Depósitos, Retiros y Cambio de Divisas</p>
+                    </div>
+                </div>
+
+                <div class="form-card" style="margin-bottom: 2rem;">
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" id="client-search" class="form-control"
+                            placeholder="🔍 Buscar por Cédula, Cuenta o Nombre (presiona Enter)..." style="flex: 1;">
+                        <button id="search-client-btn" class="btn btn-primary"><i class="fa-solid fa-search"></i>
+                            Buscar</button>
+                        <button type="button" class="btn btn-secondary" onclick="AdminModule.openClientModal()"
+                            style="white-space: nowrap;">
+                            <i class="fa-solid fa-user-plus"></i> Nuevo Cliente
+                        </button>
+                    </div>
+                </div>
+
+                <div id="client-results"></div>
+
+                <div id="transaction-section" class="form-card" style="display: none;">
+                    <form id="transaction-form">
+                        <input type="hidden" id="trans-id-cuenta">
+                        <div
+                            style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div class="form-group">
+                                <label>Cliente</label>
+                                <input type="text" id="trans-cliente" class="form-control" readonly
+                                    style="background: rgba(255,255,255,0.05);">
+                            </div>
+                            <div class="form-group">
+                                <label>Cuenta</label>
+                                <input type="text" id="trans-cuenta" class="form-control" readonly
+                                    style="background: rgba(255,255,255,0.05);">
+                            </div>
+                            <div class="form-group">
+                                <label>Saldo Actual</label>
+                                <input type="text" id="trans-saldo" class="form-control" readonly
+                                    style="background: rgba(16, 185, 129, 0.1); color: var(--success-color); font-weight: bold; text-align: right;">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                            <div class="form-group">
+                                <label>Tipo Transacción</label>
+                                <select id="trans-tipo" class="form-control">
+                                    <option value="Deposito">Depósito</option>
+                                    <option value="Retiro">Retiro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Monto</label>
+                                <input type="number" id="trans-monto" class="form-control" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Referencia</label>
+                                <input type="text" id="trans-referencia" class="form-control" readonly
+                                    style="background: rgba(255,255,255,0.05); color: var(--text-muted);">
+                            </div>
+                        </div>
+                        <div id="cheque-section"
+                            style="display: none; margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 0.5rem;">
+                            <h4 style="margin-bottom: 0.5rem;">Datos del Cheque</h4>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                                <input type="text" id="cheque-numero" class="form-control" placeholder="No. Cheque">
+                                <input type="text" id="cheque-banco" class="form-control" placeholder="Banco Emisor">
+                                <select id="cheque-propio" class="form-control">
+                                    <option value="0">Terceros</option>
+                                    <option value="1">Propio</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+                            <button type="button" id="cancel-trans-btn" class="btn btn-secondary">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i>
+                                Procesar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MÓDULO COMERCIAL -->
+            <div id="commercial-module" class="module" style="display: none;">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Punto de Venta</h1>
+                        <p class="page-subtitle">Facturación Rápida</p>
+                    </div>
+                </div>
+
+                <div class="commercial-grid"
+                    style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; height: calc(100vh - 180px);">
+                    <div style="display: flex; flex-direction: column; overflow: hidden;">
+                        <!-- NCF ARRIBA -->
+                        <div class="form-card"
+                            style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1)); border-left: 4px solid var(--primary-color);">
+                            <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fa-solid fa-file-invoice"></i> Comprobante Fiscal
+                            </h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Tipo de NCF</label>
+                                    <select id="ncf-type" class="form-control" required>
+                                        <option value="">Seleccionar NCF...</option>
+                                    </select>
+                                </div>
+                                <div id="rnc-group" class="form-group" style="display: none; margin-bottom: 0;">
+                                    <label>RNC / Cédula Cliente <span
+                                            style="color: var(--danger-color);">*</span></label>
+                                    <input type="text" id="client-rnc" class="form-control"
+                                        placeholder="Ingrese RNC o Cédula">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-card" style="margin-bottom: 1.5rem;">
+                            <div style="position: relative;">
+                                <input type="text" id="product-search" class="form-control"
+                                    placeholder="🔍 Buscar productos (automático: escribe para filtrar)..."
+                                    style="padding-right: 40px;">
+                                <i class="fa-solid fa-search"
+                                    style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                            </div>
+                        </div>
+
+                        <div id="product-results" class="products-grid"></div>
+                    </div>
+
+                    <!-- CARRITO -->
+                    <div class="form-card cart-panel">
+                        <div class="cart-header">
+                            <h3 style="display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+                                <i class="fa-solid fa-cart-shopping"></i> Carrito
+                            </h3>
+                            <span id="cart-count" class="cart-badge">0</span>
+                        </div>
+
+                        <div id="cart-items" class="cart-items">
+                            <div class="cart-empty">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                                <p>Carrito vacío</p>
+                            </div>
+                        </div>
+
+                        <div class="cart-totals">
+                            <div class="cart-total-row">
+                                <span>Subtotal</span>
+                                <span id="cart-subtotal">DOP 0.00</span>
+                            </div>
+                            <div class="cart-total-row">
+                                <span>ITBIS (18%)</span>
+                                <span id="cart-itbis">DOP 0.00</span>
+                            </div>
+                            <div class="cart-total-row main">
+                                <span>TOTAL</span>
+                                <span id="cart-total" class="amount">DOP 0.00</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Método de Pago</label>
+                                <select id="payment-method" class="form-control" required>
+                                    <option value="Efectivo">💵 Efectivo</option>
+                                    <option value="Tarjeta">💳 Tarjeta</option>
+                                    <option value="Mixto">🔄 Mixto</option>
+                                </select>
+                            </div>
+
+                            <button id="process-sale-btn" class="btn btn-primary facturar-btn">
+                                <i class="fa-solid fa-cash-register"></i> FACTURAR
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO CIERRE -->
+            <div id="closing-module" class="module" style="display: none; overflow: hidden;">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Cierre de Operaciones</h1>
+                        <p class="page-subtitle">Arqueo y cuadre de caja</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 1.5rem; color: var(--primary-color);">📊 Resumen Sistema</h3>
+                        <div id="system-summary" style="margin-top: 1.5rem;">
+                            <div
+                                style="display: flex; justify-content: space-between; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 0.8rem;">
+                                <span style="font-size: 1rem;">Monto Apertura</span>
+                                <span id="summary-apertura"
+                                    style="font-weight: bold; color: var(--text-muted);">...</span>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 0.8rem;">
+                                <span style="font-size: 1rem;">Ventas Totales</span>
+                                <span id="summary-facturas"
+                                    style="font-weight: bold; color: var(--success-color);">...</span>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 0.8rem;">
+                                <span style="font-size: 1rem;">Depósitos</span>
+                                <span id="summary-depositos"
+                                    style="font-weight: bold; color: var(--success-color);">...</span>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 0.8rem;">
+                                <span style="font-size: 1rem;">Retiros</span>
+                                <span id="summary-retiros"
+                                    style="font-weight: bold; color: var(--danger-color);">...</span>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; padding: 1.2rem; background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15)); border-radius: 8px; margin-top: 1.5rem; border: 2px solid var(--primary-color);">
+                                <span style="font-size: 1.3rem; font-weight: bold;">Total Sistema</span>
+                                <span id="total-sistema"
+                                    style="color: var(--primary-color); font-size: 1.3rem; font-weight: bold;">...</span>
+                            </div>
+                        </div>
+                        <button id="load-summary-btn" class="btn btn-secondary"
+                            style="margin-top: 1.5rem; width: 100%; padding: 0.8rem;">
+                            <i class="fa-solid fa-sync"></i> Actualizar
+                        </button>
+                    </div>
+
+                    <div class="form-card">
+                        <h3 style="margin-bottom: 1.5rem; color: var(--success-color);">💵 Conteo Físico</h3>
+                        <div id="cash-count-form"
+                            style="margin-top: 1rem; max-height: calc(100vh - 450px); overflow-y: auto; padding-right: 8px; scrollbar-width: none; -ms-overflow-style: none;">
+                        </div>
+                        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid var(--border-color);">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: rgba(34, 197, 94, 0.1); border-radius: 8px; margin-bottom: 1.5rem;">
+                                <span style="font-size: 1.3rem; font-weight: bold;">Total:</span>
+                                <span id="total-fisico"
+                                    style="color: var(--success-color); font-size: 1.5rem; font-weight: bold;">0.00</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <button id="save-count-btn" class="btn btn-primary" style="padding: 0.9rem;">
+                                    <i class="fa-solid fa-save"></i> Guardar
+                                </button>
+                                <button id="close-session-btn" class="btn btn-danger" style="padding: 0.9rem;">
+                                    <i class="fa-solid fa-lock"></i> Cerrar Caja Final
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULOS ADMIN -->
+            <div id="admin-users-module" class="module" style="display: none;">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Gestión de Usuarios</h1>
+                    </div>
+                    <button class="btn btn-primary" onclick="AdminModule.openUserModal()"><i
+                            class="fa-solid fa-plus"></i> Nuevo Usuario</button>
+                </div>
+                <div class="table-container">
+                    <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                        Próximamente: Lista de Usuarios
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-products-module" class="module" style="display: none;">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Inventario de Productos</h1>
+                    </div>
+                    <button class="btn btn-primary" onclick="AdminModule.openProductModal()"><i
+                            class="fa-solid fa-plus"></i> Nuevo Producto</button>
+                </div>
+                <div class="table-container">
+                    <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                        Próximamente: Lista de Productos
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-clients-module" class="module" style="display: none;">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Cartera de Clientes</h1>
+                    </div>
+                    <button class="btn btn-primary" onclick="AdminModule.openClientModal()"><i
+                            class="fa-solid fa-plus"></i> Nuevo Cliente</button>
+                </div>
+                <div class="table-container">
+                    <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                        Próximamente: Lista de Clientes
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- System Footer -->
+        <div class="system-footer">
+            <i class="fa-solid fa-circle"
+                style="color: var(--success-color); font-size: 0.5rem; margin-right: 0.25rem;"></i>
+            Sistema v1.0 | Banco Infotep
+        </div>
+    </div>
+
+    <!-- MODAL VOUCHER -->
+    <div id="voucher-modal" class="modal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="form-card" style="background: white; color: black; width: 350px;">
+            <div id="voucher-content"></div>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;" class="no-print">
+                <button class="btn btn-secondary"
+                    onclick="document.getElementById('voucher-modal').style.display='none'"
+                    style="background: #ccc; color: black; border: none;">Cerrar</button>
+                <button class="btn btn-primary" onclick="window.print()">Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALES ADMIN -->
+    <div id="modal-user" class="modal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="form-card" style="width: 400px; padding: 1.5rem;">
+            <h2 id="modal-user-title">Nuevo Usuario</h2>
+            <form id="form-user" style="margin-top: 1rem;">
+                <input type="hidden" id="user-id">
+                <div class="form-group">
+                    <label>Usuario *</label>
+                    <input type="text" id="user-username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña *</label>
+                    <input type="password" id="user-password" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre Completo *</label>
+                    <input type="text" id="user-nombre" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Rol *</label>
+                    <select id="user-rol" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Sucursal *</label>
+                    <select id="user-sucursal" class="form-control" required></select>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-user')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-product" class="modal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="form-card" style="width: 500px;">
+            <h2 id="modal-product-title">Nuevo Producto</h2>
+            <form id="form-product" style="margin-top: 1rem;">
+                <input type="hidden" id="product-id">
+                <div class="form-group">
+                    <label>Código de Barra *</label>
+                    <input type="text" id="product-codigo" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Descripción *</label>
+                    <input type="text" id="product-descripcion" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Precio *</label>
+                    <input type="number" step="0.01" min="0" id="product-precio" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Stock *</label>
+                    <input type="number" min="0" id="product-stock" class="form-control" required>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary"
+                        onclick="closeModal('modal-product')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-client" class="modal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="form-card" style="width: 500px;">
+            <h2 id="modal-client-title">Nuevo Cliente</h2>
+            <form id="form-client" style="margin-top: 1rem;">
+                <input type="hidden" id="client-id">
+                <div class="form-group">
+                    <label>Nombre Completo *</label>
+                    <input type="text" id="client-nombre" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Cédula *</label>
+                    <input type="text" id="client-cedula" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="tel" id="client-telefono" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Dirección</label>
+                    <input type="text" id="client-direccion" class="form-control">
+                </div>
+                <div class="form-group" id="saldo-inicial-group">
+                    <label>Saldo Inicial de Cuenta (RD$)</label>
+                    <input type="number" step="0.01" id="client-saldo" class="form-control" value="0" min="0">
+                    <small style="color: var(--text-muted);">Se creará una cuenta bancaria automáticamente</small>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary"
+                        onclick="closeModal('modal-client')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ELEVACIÓN ADMIN -->
+    <div id="modal-admin-auth" class="modal"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1100; align-items: center; justify-content: center;">
+        <div class="form-card" style="width: 400px; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🔐</div>
+            <h2 style="margin-bottom: 0.5rem;">Acceso Restringido</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Esta acción requiere credenciales de
+                administrador</p>
+            <form id="form-admin-auth">
+                <input type="hidden" id="admin-action-pending">
+                <input type="hidden" id="admin-action-param">
+                <div class="form-group">
+                    <label>Usuario Administrador</label>
+                    <input type="text" id="admin-auth-user" class="form-control" required
+                        placeholder="Usuario admin...">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="admin-auth-pass" class="form-control" required placeholder="••••••••">
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-admin-auth')"
+                        style="flex: 1;">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i class="fa-solid fa-unlock"></i> Autorizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js?v=3"></script>
+    <script src="ux_enhancements.js"></script>
+    <script src="quick_actions.js"></script>
+    <script src="admin.js"></script>
+    <script>
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>
